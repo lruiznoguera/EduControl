@@ -1,0 +1,7 @@
+{
+  "name": "Examen_final",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}
