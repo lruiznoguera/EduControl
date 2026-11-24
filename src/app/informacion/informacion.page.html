@@ -1,0 +1,79 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Información académica</ion-title>
+    <ion-buttons slot="end">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <p class="ayuda">Toca una asignatura para ver su información.</p>
+
+  <ion-accordion-group expand="inset">
+    @for (a of resumen(); track a.nombre) {
+      <ion-accordion [value]="a.nombre">
+
+        <!-- Cabecera del acordeón -->
+        <ion-item slot="header" color="light">
+          <ion-icon slot="start" name="book-outline" color="primary"></ion-icon>
+          <ion-label>{{ a.nombre }}</ion-label>
+          <ion-badge slot="end" color="primary">{{ a.total }}</ion-badge>
+        </ion-item>
+
+        <!-- Contenido al expandir -->
+        <div slot="content" class="contenido">
+          <ion-list lines="full">
+            <ion-item>
+              <ion-icon slot="start" name="school-outline"></ion-icon>
+              <ion-label>
+                <p>Asignatura</p>
+                <h2>{{ a.nombre }}</h2>
+              </ion-label>
+            </ion-item>
+
+            <ion-item>
+              <ion-icon slot="start" name="person-outline"></ion-icon>
+              <ion-label>
+                <p>Docente</p>
+                <h2>{{ a.docente }}</h2>
+              </ion-label>
+            </ion-item>
+
+            <ion-item>
+              <ion-icon slot="start" name="document-text-outline"></ion-icon>
+              <ion-label class="ion-text-wrap">
+                <p>Descripción</p>
+                <h2>{{ a.descripcion }}</h2>
+              </ion-label>
+            </ion-item>
+
+            <ion-item>
+              <ion-icon slot="start" name="albums-outline"></ion-icon>
+              <ion-label>Actividades registradas</ion-label>
+              <ion-badge slot="end" color="primary">{{ a.total }}</ion-badge>
+            </ion-item>
+
+            <ion-item>
+              <ion-icon slot="start" name="time-outline" color="warning"></ion-icon>
+              <ion-label>Pendientes</ion-label>
+              <ion-badge slot="end" color="warning">{{ a.pendientes }}</ion-badge>
+            </ion-item>
+
+            <ion-item lines="none">
+              <ion-icon slot="start" name="checkmark-circle-outline" color="success"></ion-icon>
+              <ion-label>Completadas</ion-label>
+              <ion-badge slot="end" color="success">{{ a.completadas }}</ion-badge>
+            </ion-item>
+          </ion-list>
+        </div>
+
+      </ion-accordion>
+    }
+  </ion-accordion-group>
+
+</ion-content>

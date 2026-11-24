@@ -1,0 +1,155 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/home"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Mis actividades</ion-title>
+    <ion-buttons slot="end">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar por nombre"
+      [debounce]="300"
+      (ionInput)="busqueda.set($any($event).detail.value ?? '')">
+    </ion-searchbar>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-segment [value]="filtro()" (ionChange)="filtro.set($any($event).detail.value)">
+      <ion-segment-button value="todas"><ion-label>Todas</ion-label></ion-segment-button>
+      <ion-segment-button value="pendientes"><ion-label>Pendientes</ion-label></ion-segment-button>
+      <ion-segment-button value="completadas"><ion-label>Completadas</ion-label></ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+
+  @if (cargando()) {
+    <!-- Indicador de carga con skeleton -->
+    <ion-list>
+      @for (i of [1, 2, 3, 4, 5]; track i) {
+        <ion-item>
+          <ion-label>
+            <h2><ion-skeleton-text [animated]="true" style="width: 60%"></ion-skeleton-text></h2>
+            <p><ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text></p>
+            <p><ion-skeleton-text [animated]="true" style="width: 25%"></ion-skeleton-text></p>
+          </ion-label>
+        </ion-item>
+      }
+    </ion-list>
+
+  } @else if (filtradas().length === 0) {
+    <div class="vacio ion-padding">
+      <ion-icon name="file-tray-outline"></ion-icon>
+      <p>No hay actividades para mostrar.</p>
+    </div>
+
+  } @else {
+    <p class="ayuda">Desliza a la izquierda para editar o eliminar, y a la derecha para completar.</p>
+
+    <ion-list>
+      @for (a of filtradas(); track a.id) {
+        <ion-item-sliding #sliding>
+
+          <!-- Deslizar a la derecha: completar -->
+          @if (a.estado === 'Pendiente') {
+            <ion-item-options side="start">
+              <ion-item-option color="success" (click)="completar(a, sliding)">
+                <ion-icon slot="top" name="checkmark-circle-outline"></ion-icon>
+                Completar
+              </ion-item-option>
+            </ion-item-options>
+          }
+
+          <ion-item>
+            <ion-label>
+              <h2>
+                {{ a.nombre }}
+                @if (a.prioritaria) {
+                  <ion-icon name="flag" color="danger"></ion-icon>
+                }
+              </h2>
+              <p>{{ a.asignatura }}</p>
+              <p>{{ a.tipo }}</p>
+            </ion-label>
+            <ion-badge slot="end" [color]="a.estado === 'Completada' ? 'success' : 'warning'">
+              {{ a.estado }}
+            </ion-badge>
+            <ion-button slot="end" fill="clear" (click)="verDetalle(a)" aria-label="Ver detalle">
+              <ion-icon slot="icon-only" name="eye-outline"></ion-icon>
+            </ion-button>
+          </ion-item>
+
+          <!-- Deslizar a la izquierda: editar y eliminar -->
+          <ion-item-options side="end">
+            <ion-item-option color="primary" (click)="editar(a, sliding)">
+              <ion-icon slot="top" name="create-outline"></ion-icon>
+              Editar
+            </ion-item-option>
+            <ion-item-option color="danger" (click)="eliminar(a, sliding)">
+              <ion-icon slot="top" name="trash-outline"></ion-icon>
+              Eliminar
+            </ion-item-option>
+          </ion-item-options>
+
+        </ion-item-sliding>
+      }
+    </ion-list>
+  }
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button routerLink="/registro">
+    <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <!-- Modal de detalle -->
+  <ion-modal [isOpen]="seleccionada() !== null" (didDismiss)="cerrarDetalle()">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>Detalle de la actividad</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="cerrarDetalle()">Cerrar</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding">
+        @if (seleccionada(); as a) {
+          <ion-list>
+            <ion-item><ion-label><p>Nombre</p><h2>{{ a.nombre }}</h2></ion-label></ion-item>
+            <ion-item><ion-label><p>Descripción</p><h2>{{ a.descripcion || 'Sin descripción' }}</h2></ion-label></ion-item>
+            <ion-item><ion-label><p>Asignatura</p><h2>{{ a.asignatura }}</h2></ion-label></ion-item>
+            <ion-item><ion-label><p>Tipo</p><h2>{{ a.tipo }}</h2></ion-label></ion-item>
+            <ion-item><ion-label><p>Prioritaria</p><h2>{{ a.prioritaria ? 'Sí' : 'No' }}</h2></ion-label></ion-item>
+            <ion-item>
+              <ion-label>
+                <p>Recursos necesarios</p>
+                <h2>{{ a.recursos.length ? a.recursos.join(', ') : 'Ninguno' }}</h2>
+              </ion-label>
+            </ion-item>
+            <ion-item>
+              <ion-label><p>Estado</p></ion-label>
+              <ion-badge slot="end" [color]="a.estado === 'Completada' ? 'success' : 'warning'">
+                {{ a.estado }}
+              </ion-badge>
+            </ion-item>
+          </ion-list>
+
+          @if (a.estado === 'Pendiente') {
+            <ion-button expand="block" color="success" class="ion-margin-top" (click)="completar(a)">
+              <ion-icon slot="start" name="checkmark-circle-outline"></ion-icon>
+              Marcar como completada
+            </ion-button>
+          }
+        }
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

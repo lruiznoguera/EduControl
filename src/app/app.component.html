@@ -1,3 +1,31 @@
 <ion-app>
-  <ion-router-outlet></ion-router-outlet>
+  <ion-split-pane contentId="main-content" when="md">
+
+    <!-- Contenido principal (aquí se cargan las páginas) -->
+    <ion-router-outlet id="main-content"></ion-router-outlet>
+
+    <!-- Menú lateral a la derecha -->
+    <ion-menu side="end" contentId="main-content">
+      <ion-header>
+        <ion-toolbar color="primary">
+          <ion-title>Secciones</ion-title>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content>
+        <ion-list>
+          @for (p of paginas; track p.url) {
+            <ion-menu-toggle [autoHide]="false">
+              <ion-item button [routerLink]="p.url" routerLinkActive="seleccionado"
+                        routerDirection="root" lines="none" detail="false">
+                <ion-icon slot="start" [name]="p.icono"></ion-icon>
+                <ion-label>{{ p.titulo }}</ion-label>
+              </ion-item>
+            </ion-menu-toggle>
+          }
+        </ion-list>
+      </ion-content>
+    </ion-menu>
+
+  </ion-split-pane>
 </ion-app>
